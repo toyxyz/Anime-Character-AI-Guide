@@ -2,6 +2,20 @@
 
 A 3D character modelling guide and the Face Lab fitting toolkit for AI agents.
 
+<p align="center">
+  <a href="docs/images/reference.png"><img src="docs/images/reference.png" width="60%" alt="Character reference sheet with front, side and back views"></a>
+  <a href="docs/images/model.webp"><img src="docs/images/model.webp" width="18%" alt="Front render of the finished 3D character"></a>
+  <a href="docs/images/wireframe.webp"><img src="docs/images/wireframe.webp" width="18%" alt="Full-body wireframe showing the hair, outfit and accessory topology"></a>
+  <br>
+  <em>Reference sheet · Finished model · Wireframe</em>
+</p>
+
+<p align="center">
+  <a href="docs/images/face-fit.webp"><img src="docs/images/face-fit.webp" width="97%" alt="Facial topology around the eyes, mouth and jaw before and after subdivision, alongside the shaded face"></a>
+  <br>
+  <em>Low-poly face fit · Refit after one subdivision · Finished face</em>
+</p>
+
 ## Get started
 
 ```sh
