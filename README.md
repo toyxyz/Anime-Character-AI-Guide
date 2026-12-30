@@ -32,3 +32,12 @@ Send this prompt to your agent.
 To explore the offline viewer, open `Face_Lab/Face_Lab.html` in a desktop browser.
 
 [Modelling guide](Guide.md) · [Face Lab](Face_Lab/README.md) · [Fitting example](Face_Lab/Wrap/README.md#agent-task)
+
+## License
+
+Commercial use, modification, redistribution and resale are welcome.
+
+- **Code** · [MIT](LICENSE). Keep the copyright and license notice with copies or substantial portions of the software.
+- **Guides, presets and assets** · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit toyxyz, link to the source and license, and indicate any changes.
+
+See [credit examples and scope](LICENSING.md) for fitted models, independent creations and third-party materials.
