@@ -27,7 +27,9 @@ Open the cloned folder in an AI agent that can read files and run **Node.js 20 o
 
 Send this prompt to your agent.
 
-> Read AGENTS.md and follow the full character workflow using my references. Fit the face and body, refine the contours, then add clothing, hair and accessories. Check the result from multiple angles.
+> Read AGENTS.md and follow the full character workflow using my references. Fit the face, then ask me which body fitting method to use. Refine the contours before adding clothing, hair and accessories. Check the result from multiple angles.
+
+Choose [Classic or Curve-based fitting](Face_Lab/Wrap/README.md#choose-a-body-fitting-method) for the body. Classic uses proportions. Curve-based fitting uses editable outlines from a standing front view and an optional profile.
 
 To explore the offline viewer, open `Face_Lab/Face_Lab.html` in a desktop browser.
 

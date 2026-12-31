@@ -1,6 +1,18 @@
 'use strict'
 const assert=require('node:assert/strict')
-const {fit,bodyFit,connect}=require('./fit.cjs')
+const {fit,bodyFit,classic,connect}=require('./fit.cjs')
+const method=require('./method.js')
+const sheet=require('./Body/Sheet03.json')
+assert.equal(classic.fields.length,24)
+assert.equal(method(sheet,classic,bodyFit),classic)
+assert.equal(method({body:classic.defaults},classic,bodyFit),classic)
+for(const input of [{topology:'adaptive'},{topology:'fixed'},{pose:{}},{sidePose:{}},{body:{contour:[]}},{body:{headSize:1}}]){
+ assert.equal(method(input,classic,bodyFit),bodyFit)
+}
+for(const stage of ['low','final']){
+ const result=fit(sheet,stage)
+ assert.deepEqual(result.bodyParams,classic.normalize(sheet.body))
+}
 const low=fit({format:'face-lab/v1',parameters:{}},'low')
 const cage=p=>connect(bodyFit.fit(low,p,'low'))
 const cases=[...bodyFit.examples,{arm:1.5,leg:1.5},{arm:.64,leg:.65},
@@ -105,10 +117,11 @@ const smallSeat=cage({glutes:0}),largeSeat=cage({glutes:2.5})
 assert(!smallSeat.head.adjusted&&!largeSeat.head.adjusted)
 assert(smallSeat.positions[1460][2]>base.positions[1460][2]+.03)
 assert(largeSeat.positions[1460][2]<base.positions[1460][2]-.05)
-assert(Math.abs(largeSeat.positions[483][0]-smallSeat.positions[483][0])<.002)
-// Three blending passes can reach the thigh. Keep its axis and limit drift to 0.01 mm.
-assert.equal(smallSeat.positions[16][0],largeSeat.positions[16][0])
-assert(Math.hypot(...smallSeat.positions[16].map((q,k)=>q-largeSeat.positions[16][k]))<1e-5)
+// The lateral layer wraps the upper leg and tapers out before the knee.
+const gain=i=>largeSeat.positions[i][0]-smallSeat.positions[i][0]
+assert(gain(483)>.015&&gain(12)>.012&&gain(12)>gain(20)&&gain(20)>gain(28)&&gain(28)>0)
+assert(Math.abs(gain(16))<.002&&Math.abs(gain(40))<.0001)
+assert.deepEqual(largeSeat.anchors,smallSeat.anchors)
 for(const i of [541,1425])assert.deepEqual(smallSeat.positions[i],largeSeat.positions[i])
 assert.deepEqual(shallow.positions[1460],full.positions[1460])
 for(const [key,id] of Object.entries(sites)){

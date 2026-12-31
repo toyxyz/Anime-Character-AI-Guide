@@ -8,13 +8,17 @@ Follow the [pose and outfit checks](Modeling_Guide.md#pose-and-outfit-checks) be
 
 ## [Open Body fit](Face_Lab.html#body)
 
+If the user has not chosen a [body fitting method](Wrap/README.md#choose-a-body-fitting-method) for this character, ask in their language, "Which body fitting method would you like to use?" Explain both options and wait before fitting the body. Use [Classic](Wrap/README.md#agent-task) for the existing preset, slider or numeric workflow. For [Curve-based](Wrap/Standing.md), review mirrored contours from a standing A or T front view and optional profile, fit the surface, then derive the final joints. Skip the question for face-only work and inspection.
+
+In **Body fit**, use **Body fitting method** to choose [Classic](Face_Lab.html#body) or [Curve-based](Face_Lab.html#curves). The viewer keeps separate settings for the two methods during the session. Importing a saved body opens its matching method. Export your current settings before loading another character.
+
 In **Body fit**, type a measurement directly into its number field to extend the slider. For a custom drag range, open **Edit slider limits**, choose a measurement, set **Min** and **Max**, and select **Apply**. **Default range** restores the original endpoints. Changing the endpoints preserves the current measurement. The range settings last for this session. Turn off **Auto height** to enter centimeters.
 
 Fit **Rib cage** (`rib`) to the back, sides and underbust. Keep this setting fixed while you adjust **Breast volume** (`breast`). The bust can be wider than the rib cage. Check its outer arc in front view and its depth in profile. Refit the garment and its opening to the new surface, keeping the sternum and back stable.
 
 The viewer uses percentages for proportions. JSON uses ratios, so 250% becomes `2.5`. Add `body` to a copy of the solved `Fit.json` at the top level. Keep raw observations and `Edit.json` separate. See the [full-body workflow](Wrap/README.md#agent-task). For example, `"body": {"heightCm": 380, "arm": 2.5, "waist": 0.85}`. Use positive finite numbers. Zero selects automatic height for `heightCm` and minimum volume for `breast` and `glutes`.
 
-Run `node Wrap/fit.cjs --body-ranges` from the project root. For `rangeType: "slider"`, `min` and `max` describe the initial drag range. `manualMax: null` means there is no fixed slider ceiling on direct input. Check `allowZero` for each field. Compare the requested values saved in JSON with `bodyApplied` in the export report. If the low-poly mesh intersects or folds, the solver can move proportions toward the defaults while preserving the requested height. When `bodyAdjusted` is true, hover over the viewer fields to inspect applied values. Check both mesh stages before using extreme proportions.
+From `Face_Lab/`, run `node Wrap/fit.cjs --body-ranges` for Classic or `node Wrap/fit.cjs --surface-ranges` for the extended controls. For `rangeType: "slider"`, `min` and `max` describe the initial drag range. `manualMax: null` means there is no fixed slider ceiling on direct input. Check `allowZero` for each field. Compare the requested values saved in JSON with `bodyApplied` in the export report. If the low-poly mesh intersects or folds, the solver can move proportions toward the defaults while preserving the requested height. When `bodyAdjusted` is true, hover over the viewer fields to inspect applied values. Check both mesh stages before using extreme proportions.
 
 Use 3D lashes on all faces. Presets 1–12 use their corresponding shapes, while preset 0 is a 3D shape that allows adjustment of lashes, tips, and cross section. Even if lashes were previously disabled, loading will switch to the 3D shape.
 

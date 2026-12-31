@@ -4,7 +4,7 @@ function PaintWrap(ctx,paint,T,result,o){
  const skin=result.skin??={v,f,c:v.map(()=>[1,1,1]),group:'skin'}
  // A shared rim touches the interior wall. Use the exterior skin tangent
  // for lighting, without carrying the wall normal out across the lip.
- if(!skin.tangents&&model.a.rawZ){
+ if(!result.posed&&!skin.tangents&&model.a.rawZ){
   const [rim,...rows]=paths.filter(([tag])=>tag==='mouth').map(([,ids])=>ids)
   const sample=new Set(rim)
   if(result.regions){

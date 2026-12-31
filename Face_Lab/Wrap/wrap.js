@@ -91,7 +91,8 @@ function HeadWrap(T,lab,bodyBinding){
   }
  }
 
- function fitLow(m){
+ function fitLow(m,topology='adaptive'){
+  if(!['fixed','adaptive'].includes(topology))throw Error('Invalid topology mode')
   if(!m.objs[0].ears)m=lab.build({...m.p,ears:1},m.palette)
   const {p,a,rims,oralEdge}=m,g=m.objs[0],h=p.height
   const scale=.0825*clamp((2.49/(p.maskTop+h))**.7,.90,1.09),offset=[0,1.541+h*scale,.075]
@@ -407,7 +408,7 @@ function HeadWrap(T,lab,bodyBinding){
   for(let j=0;j<18;j++)collapse(K('eye',1,j),K('eye',0,j))
   const pitch=E.reduce((s,q,j)=>s+dist(q,E[(j+1)%18]),0)/18
   const clearance=min(...rings.at(-1).map(i=>dist(V[i],E[7])))/pitch
-  const reduce=clearance<7.25
+  const reduce=topology==='fixed'||clearance<7.25
   // Terminate a pair of rails above and below the temple using all-quad transitions.
   if(reduce)for(let c=4;c<=8;c++){
    for(let r of [2,4])collapse(K('mask',r,c),K('mask',3,c))
@@ -521,7 +522,7 @@ function HeadWrap(T,lab,bodyBinding){
   const neckNormals=shapeNeck(v,map)
   const positions=v.map(world)
   neck.forEach(i=>positions[i]=T.ref[i].slice())
-  return {v,cage,positions,neckNormals,f:faces.map(f=>f.map(i=>map[i])),map,paths,source,regions,info:{clearance,reduce},neck,scale,offset,world,free:free.map(i=>map[i]),model:m}
+  return {v,cage,positions,neckNormals,f:faces.map(f=>f.map(i=>map[i])),map,paths,source,regions,info:{clearance,reduce,topology},neck,scale,offset,world,free:free.map(i=>map[i]),model:m}
  }
  // Subdivide the welded cage once. Compute each face, edge and vertex
  // stencil across the shared neck before separating the editable head.

@@ -74,8 +74,9 @@ function FaceExport(painter) {
   const arrays=[]
   function data(a,dims,bounds=false){
    const ind=a instanceof Uint16Array
-   const v={buffer:0,byteOffset:length,byteLength:a.byteLength,target:ind?34963:34962}
-   const acc={bufferView:scene.bufferViews.length,componentType:ind?5123:5126,type:dims===1?'SCALAR':'VEC'+dims,count:a.length/dims}
+   const v={buffer:0,byteOffset:length,byteLength:a.byteLength}
+   if(dims!==16)v.target=ind&&dims===1?34963:34962
+   const acc={bufferView:scene.bufferViews.length,componentType:ind?5123:5126,type:dims===1?'SCALAR':dims===16?'MAT4':'VEC'+dims,count:a.length/dims}
    if(bounds){
     acc.min=Array(dims).fill(Infinity);acc.max=Array(dims).fill(-Infinity)
     a.forEach((x,i)=>{const k=i%dims;acc.min[k]=Math.min(acc.min[k],x);acc.max[k]=Math.max(acc.max[k],x)})
@@ -84,6 +85,25 @@ function FaceExport(painter) {
    length+=round4(a.byteLength)
    scene.bufferViews.push(v);scene.accessors.push(acc)
    return scene.accessors.length-1
+  }
+  const rig=model.rig
+  if(rig){
+   if(morphs)throw Error('Expected a standalone fitted body')
+   scene.scenes[0].name='Standing figure'
+   const matrices=[]
+   scene.nodes=rig.joints.map(({name,position,parent},i)=>{
+    const node={name,translation:position.map((v,k)=>v-(parent<0?0:rig.joints[parent].position[k]))}
+    if(rig.transforms)node.rotation=rig.transforms[i].local
+    const [x,y,z]=position
+    matrices.push(1,0,0,0,0,1,0,0,0,0,1,0,-x,-y,-z,1)
+    return node
+   })
+   rig.joints.forEach(({parent},i)=>{
+    if(parent<0)scene.scenes[0].nodes.push(i)
+    else (scene.nodes[parent].children??=[]).push(i)
+   })
+   scene.skins=[{name:'Standing rig',skeleton:rig.ids.Hips,joints:rig.joints.map((_,i)=>i),
+    inverseBindMatrices:data(new Float32Array(matrices),16)}]
   }
   for(const source of model.objs){
    const m=painter.shadingMesh(source)
@@ -94,6 +114,17 @@ function FaceExport(painter) {
    const col=m.png?null:data(Float32Array.from(m.c.flat(),lin),3)
    const indices=data(tri,1)
    const attributes={POSITION:pos,NORMAL:normal}
+   if(rig){
+    const joints=new Uint16Array(m.v.length*4),weights=new Float32Array(joints.length)
+    const skin=source===model.objs[0]
+    if(skin&&rig.weights.length!==m.v.length)throw Error('Incompatible body rig')
+    for(let i=0;i<m.v.length;i++){
+     if(!skin){joints[4*i]=rig.ids.Head;weights[4*i]=1;continue}
+     rig.weights[i].forEach(([id,w],j)=>{joints[i*4+j]=id;weights[i*4+j]=w})
+    }
+    attributes.JOINTS_0=data(joints,4)
+    attributes.WEIGHTS_0=data(weights,4)
+   }
    if(col!==null)attributes.COLOR_0=col
    if(m.uv)attributes.TEXCOORD_0=data(Float32Array.from(m.uv.flat(),(c,i)=>i%2?1-c:c),2)
    const primitive={attributes,indices,material:parts.indexOf(m.group),mode:4}
@@ -125,7 +156,7 @@ function FaceExport(painter) {
     scene.meshes[0].primitives.push(primitive)
    }else{
     scene.scenes[0].nodes.push(scene.nodes.length)
-    scene.nodes.push({name:m.name,mesh:scene.meshes.length})
+    scene.nodes.push({name:m.name,mesh:scene.meshes.length,skin:rig?0:undefined})
     scene.meshes.push({name:m.name,primitives:[primitive]})
    }
   }

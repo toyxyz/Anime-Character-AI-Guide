@@ -100,6 +100,7 @@ function SurfaceLab(prior) {
  // Six quadratic arcs with shared commissures. The two chains run
  // left to right, so each side of a contact seam keeps its own vertices.
  const opticalControls={lowerInkSpan:[0,1],foreArc:[0,1],foreSweep:[0,.93],foreBulge:[0,.09],chinTipZ:[-.095,.15],irisGlow:[0,1],profileLipDrop:[-.05,.14],irisBand:[0,1],diamond:[0,1],orbitFold:[0,.55],orbitArch:[0,.15],toothPeek:[0,1]}
+ opticalControls.tintFade=[0,1]
  for(const [k,v] of Object.entries(opticalControls)){details[k]=0;detailBounds[k]=v}
  const lipLinks=[[0,1],[1,2],[2,3],[0,4],[4,5],[5,3]]
  const lipKeys=['lipTrace','lipSpan','lipShift']
@@ -2099,10 +2100,11 @@ function SurfaceLab(prior) {
    c=mix(c,[.937,.575,.45],.16*gauss(y+p.mouthAt*p.height+(p.mouthGap||0)*.49,.143)*gauss(x,.192))
    return nostrils(c)
   }
-  let c=mix([1,.917,.864],[1,.622,.627],blush*.65)
-  c=mix(c,[.781,.41,.442],.42*eye)
-  c=mix(c,[1,.588,.535],.56*tip)
-  c=mix(c,[.927,.474,.525],.57*lip)
+  const tint=1-(p.tintFade||0)
+  let c=mix([1,.917,.864],[1,.622,.627],blush*.65*tint)
+  c=mix(c,[.781,.41,.442],.42*eye*tint)
+  c=mix(c,[1,.588,.535],.56*tip*tint)
+  c=mix(c,[.927,.474,.525],.57*lip*tint)
   return nostrils(c)
  }
  // Check the same boundary as the face grid at both blink endpoints.

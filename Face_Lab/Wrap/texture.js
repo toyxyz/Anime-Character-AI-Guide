@@ -1,5 +1,5 @@
 // Bake native iris pigments in the same UV orientation as the exported GLB.
-async function FittedGLB(solver,result,save){
+async function FittedGLB(solver,result,save,rig){
  const model=solver.appearance(result)
  async function irisPNG(m){
   const n=256,stride=1+3*n,raw=new Uint8Array(stride*n)
@@ -46,6 +46,6 @@ async function FittedGLB(solver,result,save){
  }
  const objs=await Promise.all(model.objs.map(async m=>
   m.group==='iris'&&m.uv?{...m,png:await irisPNG(m)}:m))
- return save.glb({...model,world:result.world,objs})
+ return save.glb({...model,world:result.world,objs,rig})
 }
 if(typeof module!=='undefined')module.exports=FittedGLB;

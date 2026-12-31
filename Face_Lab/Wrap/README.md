@@ -12,6 +12,22 @@ In the viewer, select **Full body → Texture**. For both steps, display skin to
 
 The [face comparison](Appearance.png) and [eye detail](AppearanceEyes.png) show the target, refitted front, refitted oblique and low-poly front from left to right. Skin color is interpolated from target triangles. The sclera follows the inner eyelid loops. Lashes follow the outer loops and the adjacent skin depth.
 
+## Choose a body fitting method
+
+For a body or full-character job, keep the approved face and ask the following question in the user's language before starting the body fit.
+
+> Which body fitting method would you like to use?
+>
+> 1. **Classic (proportions)** - Set proportions with presets, sliders or numeric values. Useful for known measurements, existing settings or limited reference views.
+> 2. **Curve-based (surface)** - Automatically trace editable body curves from a standing front view in A or T pose. An optional side view helps match depth. You or the agent can correct the curves before fitting the mesh.
+
+Wait for the answer. Record it in the job notes. Reuse an explicit choice for this character and its revisions. Skip this question for face-only tasks and inspection. Never choose based on the image alone. If a view is missing, explain what can be estimated and ask before changing methods.
+
+- **Classic** - Follow the [agent example](#agent-task). Choose **Classic (proportions)** in [Body fit](../Face_Lab.html#body) or run `Wrap/fit.cjs` on a copy of the approved face with the original 24 body controls. Use this CLI path to reproduce previous proportion jobs.
+- **Curve-based** - Follow the [standing workflow](Standing.md) in the [viewer](../Face_Lab.html#curves) or use `Wrap/stand.cjs`. Review the front and profile segments, correct the visible arcs and scale preset proportions to nearby fitted regions under clothing or hair. Fit the surface before deriving the final joints.
+
+For either path, preserve the neck join, check the face against the original, inspect the cage and subdivided surface, then refine the lines before dressing the character.
+
 ## Body fitting
 
 For a [high quality finish](../Modeling_Guide.md#plan-a-high-quality-finish), allow time after fitting for model detail, texture painting, anime face SDF shading where applicable and distinct materials for hair, clothing and accessories. Complete the [render and export checks](../Modeling_Guide.md#review-a-high-quality-delivery) before delivery.
@@ -22,7 +38,7 @@ In **Body fit**, type a measurement directly into its number field to extend the
 
 The viewer uses percentages for proportions. JSON uses ratios, so 250% becomes `2.5`. Add `body` to a copy of the solved `Fit.json` at the top level. Keep raw observations and `Edit.json` separate. See the [full-body workflow](#agent-task). For example, `"body": {"heightCm": 380, "arm": 2.5, "waist": 0.85}`. Use positive finite numbers. Zero selects automatic height for `heightCm` and minimum volume for `breast` and `glutes`.
 
-Run `node Wrap/fit.cjs --body-ranges` from the project root. For `rangeType: "slider"`, `min` and `max` describe the initial drag range. `manualMax: null` means there is no fixed slider ceiling on direct input. Check `allowZero` for each field. Compare the requested values saved in JSON with `bodyApplied` in the export report. If the low-poly mesh intersects or folds, the solver can move proportions toward the defaults while preserving the requested height. When `bodyAdjusted` is true, hover over the viewer fields to inspect applied values. Check both mesh stages before using extreme proportions.
+From `Face_Lab/`, run `node Wrap/fit.cjs --body-ranges` for the Classic fields below or `node Wrap/fit.cjs --surface-ranges` for the extended controls. For `rangeType: "slider"`, `min` and `max` describe the initial drag range. `manualMax: null` means there is no fixed slider ceiling on direct input. Check `allowZero` for each field. Compare the requested values saved in JSON with `bodyApplied` in the export report. If the low-poly mesh intersects or folds, the solver can move proportions toward the defaults while preserving the requested height. When `bodyAdjusted` is true, hover over the viewer fields to inspect applied values. Check both mesh stages before using extreme proportions.
 
 [Open Body Fitting](../Face_Lab.html#body) · [Compare 4 Sheet Results](Body/Results.png) · [Body Inspection](Body/Checks.csv)
 
@@ -180,6 +196,8 @@ node Engine/agent.cjs Engine/GuidedExample.json FaceFit
 node Engine/agent.cjs FaceFit/Edit.json Replay
 node -e "const fs=require('node:fs'); for(const file of ['Fit.json','Fit.obj','Fit.glb']) if(!fs.readFileSync('FaceFit/'+file).equals(fs.readFileSync('Replay/'+file))) throw Error(file)"
 ```
+
+Before step 2, confirm the [body fitting choice](#choose-a-body-fitting-method). For Curve-based, take the approved `FaceFit/Fit.json` to the [standing workflow](Standing.md#local-commands) and skip steps 2 and 3 here. For Classic, continue below.
 
 2. Copy the approved `face-lab/v1` solution. Preserve `parameters` and `palette`. Add `body` at the top level of the copy. Keep `body` out of the face job and `Edit.json`. Rebuild the copy from the latest solution after every face edit.
 
