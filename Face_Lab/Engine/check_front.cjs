@@ -23,6 +23,18 @@ assert.throws(()=>validate({...f,profile:[[1,2]]}))
 assert.throws(()=>validate({...f,depthPrior:'bad'}))
 assert.throws(()=>validate({...f,format:'face-pair/v1'}))
 assert.deepEqual(compile({format:'face-lab/v1',parameters:mesh.p}).mesh.p,mesh.p)
+for(const parameters of [{},{chinRound:.18},{jawArc:.008},{faceArc:.008}]){
+ for(const [i,jaw] of lab.bounds.jaw.entries()){
+  const ref=lab.limit({...parameters,jaw})
+  for(const offset of [-.5,0,.5]){
+   const points=fit.seed(200,100,100,ref)
+   points.jaw[0]+=(i?1:-1)*offset // Positive offsets move outside the reachable range.
+   const guess=fit.fit(points,lab.limit(parameters))
+   assert.equal(guess.limited.includes('jaw'),offset>0,JSON.stringify({parameters,jaw,offset}))
+   if(offset>=0)assert.ok(Math.abs(guess.p.jaw-jaw)<1e-7)
+  }
+ }
+}
 const faces=require('./library.json').faces
 for(const [i,row] of faces.entries()){
  const q=fit.fit(fit.seed(320,270,208,row.p)).p

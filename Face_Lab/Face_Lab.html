@@ -4522,10 +4522,14 @@ function FaceFit(lab){
    irisDX:q.iris[0]-cx,irisDY:q.iris[1],irisW:2*(q.limbus[0]-q.iris[0]),
    browY:q.brow[1]-lab.browBase({...lab.base,...prev})}
   if(prev.browBulk>0)data.browOffset=q.brow[0]-cx
+  let jawLimited=false
   // Invert the actual jaw cross-section when cap or cheek edits are active.
   if(prev.chinRound||prev.jawArc||prev.faceArc){
    const shape={...lab.base,...data}
    let [lo,hi]=lab.bounds.jaw
+   // Bisection always returns an in-range jaw, even for an unreachable width.
+   const [minWidth,maxWidth]=[lo,hi].map(jaw=>lab.width(-.72,{...shape,jaw}))
+   jawLimited=q.jaw[0]<minWidth-1e-9||q.jaw[0]>maxWidth+1e-9
    for(let i=0;i<28;i++){
     shape.jaw=(lo+hi)*.5
     if(lab.width(-.72,shape)<q.jaw[0])lo=shape.jaw
@@ -4534,7 +4538,7 @@ function FaceFit(lab){
    data.jaw=(lo+hi)*.5
   }
   const p=lab.limit(data)
-  const limited=Object.keys(p).filter(k=>k in data&&abs(p[k]-data[k])>.0001)
+  const limited=Object.keys(p).filter(k=>k in data&&(abs(p[k]-data[k])>.0001||(k==='jaw'&&jawLimited)))
   return {p,limited,...evaluate(pts,p)}
  }
  function evaluate(pts,p){
